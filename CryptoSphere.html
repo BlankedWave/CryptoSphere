@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoSphere - Advanced Cryptography Suite</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['Fira Code', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- DaisyUI Premium CSS Framework -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+    
+    <!-- Lucide Icons Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Clean, non-restricted CryptoJS Build -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js" referrerpolicy="no-referrer"></script>
+
+    <style>
+        /* Micro-interactions & Glassmorphism styles matching Shadcn defaults */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .light .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        /* Custom Scrollbar for sleek UI design */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-base-300 min-h-screen text-base-content font-sans flex flex-col transition-colors duration-300">
+
+    <header class="navbar bg-base-100 border-b border-base-200 px-6 py-4 sticky top-0 z-50 shadow-sm">
+        <div class="flex-1 gap-3">
+            <div class="p-2 bg-primary/10 text-primary rounded-xl">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent flex items-center gap-2">
+                    CryptoSphere <span class="badge badge-primary badge-sm py-2">v3.0 Ultimate</span>
+                </h1>
+                <p class="text-xs opacity-60">High-Performance Cryptographic Suite & Custom Security Panel</p>
+            </div>
+        </div>
+        <div class="flex-none gap-4">
+            <!-- Global Integrity Status Badge -->
+            <div class="hidden md:flex items-center gap-2 bg-base-200 px-3 py-1.5 rounded-lg border border-base-300">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+                </span>
+                <span class="text-xs font-mono">Secured Sandbox Sandbox Active</span>
+            </div>
+            
+            <!-- Global Theme Switcher -->
+            <button onclick="toggleTheme()" class="btn btn-ghost btn-circle" aria-label="Toggle Theme">
+                <i data-lucide="sun" id="theme-sun" class="w-5 h-5 hidden"></i>
+                <i data-lucide="moon" id="theme-moon" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sidebar Navigation -->
+        <div class="lg:col-span-3 space-y-4">
+            <div class="card bg-base-100 shadow-xl border border-base-200">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-sm uppercase tracking-wider text-primary opacity-80 mb-2">Workspace Modules</h2>
+                    
+                    <ul class="menu p-0 gap-1.5">
+                        <li>
+                            <button onclick="switchTab('tab-symmetrical')" id="btn-symmetrical" class="tab-btn active btn btn-ghost justify-start gap-3 bg-base-200 font-semibold">
+                                <i data-lucide="lock" class="w-4 h-4 text-primary"></i>
+                                <span>Modern Symmetrical</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="switchTab('tab-classic')" id="btn-classic" class="tab-btn btn btn-ghost justify-start gap-3 font-medium">
+                                <i data-lucide="history" class="w-4 h-4 text-secondary"></i>
+                                <span>Classic Ciphers</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="switchTab('tab-encoders')" id="btn-encoders" class="tab-btn btn btn-ghost justify-start gap-3 font-medium">
+                                <i data-lucide="binary" class="w-4 h-4 text-accent"></i>
+                                <span>Encoders & Decoders</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="switchTab('tab-hashes')" id="btn-hashes" class="tab-btn btn btn-ghost justify-start gap-3 font-medium">
+                                <i data-lucide="hash" class="w-4 h-4 text-info"></i>
+                                <span>Text Hasher & HMAC</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="switchTab('tab-compare')" id="btn-compare" class="tab-btn btn btn-ghost justify-start gap-3 font-medium">
+                                <i data-lucide="git-compare" class="w-4 h-4 text-success"></i>
+                                <span>Integrity Verifier</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="switchTab('tab-passgen')" id="btn-passgen" class="tab-btn btn btn-ghost justify-start gap-3 font-medium">
+                                <i data-lucide="key-round" class="w-4 h-4 text-warning"></i>
+                                <span>Password Generator</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Workspace Status & Performance Logs -->
+            <div class="card bg-base-100 shadow-xl border border-base-200 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-base-content/70">Engine Stats</span>
+                        <span class="badge badge-success badge-xs"></span>
+                    </div>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="flex justify-between border-b border-base-200 pb-1">
+                            <span class="opacity-60">Process Speed:</span>
+                            <span id="stat-speed" class="font-bold text-success">0 ms</span>
+                        </div>
+                        <div class="flex justify-between border-b border-base-200 pb-1">
+                            <span class="opacity-60">Entropy Strength:</span>
+                            <span id="stat-entropy" class="font-bold">Not Measured</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="opacity-60">Session Tasks:</span>
+                            <span id="stat-count" class="font-bold text-secondary">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace Area -->
+        <div class="lg:col-span-9 space-y-6">
+
+            <!-- Global Alert Container -->
+            <div id="status-toast" class="alert shadow-lg bg-base-100 border border-base-300 hidden flex justify-between items-center py-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-primary" id="toast-icon"></i>
+                    <span id="toast-message" class="text-sm font-medium">Alert message content</span>
+                </div>
+                <button onclick="dismissToast()" class="btn btn-ghost btn-xs btn-circle">✕</button>
+            </div>
+
+            <!-- Dynamic Area for Cryptographic Workspace Panels -->
+            <div class="card bg-base-100 shadow-xl border border-base-200">
+                <div class="card-body p-6">
+                    
+                    <!-- 1. TAB: Modern Symmetrical Ciphers -->
+                    <div id="pane-symmetrical" class="tab-pane space-y-6">
+                        <div class="flex justify-between items-center border-b border-base-200 pb-3">
+                            <div>
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="lock" class="text-primary w-5 h-5"></i> Symmetrical Encryption Engine
+                                </h3>
+                                <p class="text-xs opacity-60">Secure key-based algorithms with customizable block cipher parameters</p>
+                            </div>
+                            <span class="badge badge-outline badge-primary">Military Standard</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text font-semibold">Symmetrical Algorithm</span></label>
+                                <select id="sym-algo" class="select select-bordered w-full" onchange="runSymmetrical()">
+                                    <option value="AES" selected>AES-256 (Advanced Encryption Standard)</option>
+                                    <option value="DES">DES (Data Encryption Standard)</option>
+                                    <option value="TripleDES">TripleDES (3DES Triple Strength)</option>
+                                    <option value="RC4">RC4 Stream Cipher</option>
+                                    <option value="Rabbit">Rabbit High-Performance Stream</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-control">
+                                <label class="label"><span class="label-text font-semibold">Shared Secret Key / Password</span></label>
+                                <div class="relative">
+                                    <input type="password" id="sym-key" class="input input-bordered w-full pr-10 font-mono" placeholder="Type secret password..." oninput="evaluateKeyEntropy(); runSymmetrical();">
+                                    <button class="absolute inset-y-0 right-0 px-3 flex items-center text-base-content/50 hover:text-primary" onclick="togglePasswordVisibility('sym-key')">
+                                        <i data-lucide="eye" class="w-4 h-4" id="sym-key-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-1 flex items-center justify-between text-xs px-1">
+                                    <span>Entropy Level: <span id="entropy-label" class="font-bold text-error">Empty</span></span>
+                                    <span id="entropy-bits" class="opacity-60 font-mono">0 bits</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Symmetrical Advanced Options Accordion -->
+                        <div class="collapse collapse-arrow bg-base-200/50 rounded-xl border border-base-200">
+                            <input type="checkbox" /> 
+                            <div class="collapse-title text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Advanced Block Parameters (Cipher Mode & Padding)
+                            </div>
+                            <div class="collapse-content space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="form-control">
+                                        <label class="label"><span class="label-text text-xs">Cipher Mode</span></label>
+                                        <select id="sym-mode" class="select select-bordered select-sm w-full" onchange="runSymmetrical()">
+                                            <option value="CBC" selected>CBC (Cipher Block Chaining)</option>
+                                            <option value="CFB">CFB (Cipher Feedback)</option>
+                                            <option value="OFB">OFB (Output Feedback)</option>
+                                            <option value="CTR">CTR (Counter Mode)</option>
+                                            <option value="ECB">ECB (Electronic Codebook)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="label"><span class="label-text text-xs">Padding Scheme</span></label>
+                                        <select id="sym-padding" class="select select-bordered select-sm w-full" onchange="runSymmetrical()">
+                                            <option value="Pkcs7" selected>PKCS7 Padding</option>
+                                            <option value="Iso97971">ISO 9797-1 Padding</option>
+                                            <option value="AnsiX923">ANSI X9.23 Padding</option>
+                                            <option value="ZeroPadding">Zero Padding</option>
+                                            <option value="NoPadding">No Padding</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="label"><span class="label-text text-xs">Initialization Vector (IV - Hex)</span></label>
+                                        <input type="text" id="sym-iv" class="input input-bordered input-sm font-mono w-full" placeholder="Defaults to random..." oninput="runSymmetrical()">
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-base-content/50">
+                                    Note: Custom IV must match Hex format parameters. If empty, the system generates random parameters. ECB mode completely ignores custom IV values.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. TAB: Classic Historical Ciphers -->
+                    <div id="pane-classic" class="tab-pane hidden space-y-6">
+                        <div class="flex justify-between items-center border-b border-base-200 pb-3">
+                            <div>
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="history" class="text-secondary w-5 h-5"></i> Classical Cryptographic Ciphers
+                                </h3>
+                                <p class="text-xs opacity-60">Historical shift, substitution, and transposition algorithms</p>
+                            </div>
+                            <span class="badge badge-outline badge-secondary">Educational Suite</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="form-control col-span-1">
+                                <label class="label"><span class="label-text font-semibold">Classic Algorithm</span></label>
+                                <select id="classic-algo" class="select select-bordered w-full" onchange="toggleClassicOptions(); runClassic();">
+                                    <option value="caesar" selected>Caesar Shift</option>
+                                    <option value="vigenere">Vigenère Substitution</option>
+                                    <option value="rot13">ROT13 Rotational</option>
+                                    <option value="atbash">Atbash Mirror Alphabet</option>
+                                    <option value="railfence">Rail Fence Transposition</option>
+                                    <option value="playfair">Playfair Matrix (5x5)</option>
+                                    <option value="affine">Affine Cipher (Multiplicative)</option>
+                                    <option value="bacon">Baconian Cipher (Bilateral)</option>
+                                </select>
+                            </div>
+
+                            <!-- Caesar Option Container -->
+                            <div class="form-control" id="classic-caesar-shift-container">
+                                <label class="label"><span class="label-text font-semibold">Shift Offset</span></label>
+                                <input type="number" id="classic-shift" min="0" max="25" value="3" class="input input-bordered w-full" oninput="runClassic()">
+                            </div>
+
+                            <!-- Key Text Container (Vigenere & Playfair) -->
+                            <div class="form-control hidden" id="classic-key-container">
+                                <label class="label"><span class="label-text font-semibold">Cipher Key Text</span></label>
+                                <input type="text" id="classic-key" value="KEYWORD" class="input input-bordered w-full" placeholder="Alphabet key text..." oninput="runClassic()">
+                            </div>
+
+                            <!-- Rail Fence Rails Container -->
+                            <div class="form-control hidden" id="classic-rail-container">
+                                <label class="label"><span class="label-text font-semibold">Fence Rails</span></label>
+                                <input type="number" id="classic-rails" min="2" max="10" value="3" class="input input-bordered w-full" oninput="runClassic()">
+                            </div>
+
+                            <!-- Affine Parameters Container -->
+                            <div class="form-control hidden col-span-2 grid grid-cols-2 gap-2" id="classic-affine-container">
+                                <div>
+                                    <label class="label"><span class="label-text font-semibold">A Factor (Coprime of 26)</span></label>
+                                    <select id="classic-affine-a" class="select select-bordered w-full" onchange="runClassic()">
+                                        <option value="1">1</option>
+                                        <option value="3" selected>3</option>
+                                        <option value="5">5</option>
+                                        <option value="7">7</option>
+                                        <option value="9">9</option>
+                                        <option value="11">11</option>
+                                        <option value="15">15</option>
+                                        <option value="17">17</option>
+                                        <option value="19">19</option>
+                                        <option value="21">21</option>
+                                        <option value="23">23</option>
+                                        <option value="25">25</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label"><span class="label-text font-semibold">B Constant Shift</span></label>
+                                    <input type="number" id="classic-affine-b" min="0" max="25" value="8" class="input input-bordered w-full" oninput="runClassic()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. TAB: Encoders / Decoders -->
+                    <div id="pane-encoders" class="tab-pane hidden space-y-6">
+                        <div class="flex justify-between items-center border-b border-base-200 pb-3">
+                            <div>
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="binary" class="text-accent w-5 h-5"></i> High-Speed Encoders & Decoders
+                                </h3>
+                                <p class="text-xs opacity-60">Encoding variations for alternative binary and alphabet representation</p>
+                            </div>
+                            <span class="badge badge-outline badge-accent">No Key Required</span>
+                        </div>
+
+                        <div class="form-control max-w-md">
+                            <label class="label"><span class="label-text font-semibold">Encoding Standard</span></label>
+                            <select id="encoder-algo" class="select select-bordered w-full" onchange="runEncoding()">
+                                <option value="base64" selected>Base64 (Standard ASCII)</option>
+                                <option value="base32">Base32 (Case-Insensitive)</option>
+                                <option value="hex">Hexadecimal (Base16 Byte View)</option>
+                                <option value="binary">Binary Bits Representation</option>
+                                <option value="url">URL Encoding (RFC 3986)</option>
+                                <option value="html">HTML Entity Entities Reference</option>
+                                <option value="morse">International Morse Code</option>
+                                <option value="ascii85">Ascii85 (Base85 Adobe Standard)</option>
+                                <option value="rot47">ROT47 Rotational Cipher</option>
+                                <option value="leet">LeetSpeak (1337 Translater)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 4. TAB: Hash Suite -->
+                    <div id="pane-hashes" class="tab-pane hidden space-y-6">
+                        <div class="flex justify-between items-center border-b border-base-200 pb-3">
+                            <div>
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="hash" class="text-info w-5 h-5"></i> Cryptographic Hash & HMAC Generator
+                                </h3>
+                                <p class="text-xs opacity-60">High-speed computation of standard checksums with optional salt and HMAC signatures</p>
+                            </div>
+                            <span class="badge badge-outline badge-info">Integrity Suite</span>
+                        </div>
+
+                        <!-- Hashing Configuration Options -->
+                        <div class="card bg-base-200/50 border border-base-200 p-4 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text font-semibold text-xs">Optional Signature HMAC Key</span></label>
+                                <input type="text" id="hash-hmac-key" class="input input-bordered input-sm font-mono w-full" placeholder="Enter key for HMAC (leave blank for standard hashes)" oninput="runHashingTable()">
+                            </div>
+                            <div class="form-control">
+                                <label class="label"><span class="label-text font-semibold text-xs">Dynamic Prefix / Salt Input</span></label>
+                                <input type="text" id="hash-salt" class="input input-bordered input-sm font-mono w-full" placeholder="Prepend salt to data string..." oninput="runHashingTable()">
+                            </div>
+                        </div>
+
+                        <!-- Real-time Hashing Table -->
+                        <div class="overflow-x-auto rounded-xl border border-base-200 bg-base-200/30 p-2">
+                            <table class="table table-sm w-full">
+                                <thead>
+                                    <tr>
+                                        <th class="w-1/4">Algorithm</th>
+                                        <th class="w-3/4">Computed Hash Digest <span class="badge badge-ghost badge-sm font-normal text-xs" id="hash-hmac-badge">SHA standard</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="font-mono text-xs">
+                                    <tr class="hover:bg-base-200">
+                                        <td class="font-bold flex items-center gap-1.5"><span class="badge badge-xs badge-error">MD5</span></td>
+                                        <td>
+                                            <div class="flex items-center justify-between">
+                                                <span id="hash-md5" class="truncate max-w-xs sm:max-w-md md:max-w-lg opacity-80">Please enter input text...</span>
+                                                <button onclick="copyHashText('hash-md5')" class="btn btn-xs btn-ghost btn-circle" title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-base-200">
+                                        <td class="font-bold flex items-center gap-1.5"><span class="badge badge-xs badge-warning">SHA-1</span></td>
+                                        <td>
+                                            <div class="flex items-center justify-between">
+                                                <span id="hash-sha1" class="truncate max-w-xs sm:max-w-md md:max-w-lg opacity-80">Please enter input text...</span>
+                                                <button onclick="copyHashText('hash-sha1')" class="btn btn-xs btn-ghost btn-circle" title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-base-200">
+                                        <td class="font-bold flex items-center gap-1.5"><span class="badge badge-xs badge-success">SHA-256</span></td>
+                                        <td>
+                                            <div class="flex items-center justify-between">
+                                                <span id="hash-sha256" class="truncate max-w-xs sm:max-w-md md:max-w-lg opacity-80">Please enter input text...</span>
+                                                <button onclick="copyHashText('hash-sha256')" class="btn btn-xs btn-ghost btn-circle" title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-base-200">
+                                        <td class="font-bold flex items-center gap-1.5"><span class="badge badge-xs badge-info">SHA-512</span></td>
+                                        <td>
+                                            <div class="flex items-center justify-between">
+                                                <span id="hash-sha512" class="truncate max-w-xs sm:max-w-md md:max-w-lg opacity-80">Please enter input text...</span>
+                                                <button onclick="copyHashText('hash-sha512')" class="btn btn-xs btn-ghost btn-circle" title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-base-200">
+                                        <td class="font-bold flex items-center gap-1.5"><span class="badge badge-xs badge-secondary">SHA-3 (Keccak)</span></td>
+                                        <td>
+                                            <div class="flex items-center justify-between">
+                                                <span id="hash-sha3" class="truncate max-w-xs sm:max-w-md md:max-w-lg opacity-80">Please enter input text...</span>
+                                                <button onclick="copyHashText('hash-sha3')" class="btn btn-xs btn-ghost btn-circle" title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 5. TAB: Hash Compare & Match -->
+                    <div id="pane-compare" class="tab-pane hidden space-y-6">
+                        <div class="flex justify-between items-center border-b border-base-200 pb-3">
+                            <div>
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="git-compare" class="text-success w-5 h-5"></i> Integrity Verifier & File Matcher
+                                </h3>
+                                <p class="text-xs opacity-60">Match computed signatures with reference target hashes</p>
+                            </div>
+                            <span class="badge badge-outline badge-success">Data Verification</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Verification Left Panel -->
+                            <div class="space-y-4">
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text font-bold">Input Source Mode</span></label>
+                                    <div class="join">
+                                        <button class="btn btn-sm join-item bg-base-300 btn-active" id="source-text" onclick="setCompareSource('text')">Text Input</button>
+                                        <button class="btn btn-sm join-item bg-base-300" id="source-file" onclick="setCompareSource('file')">Local File Upload</button>
+                                    </div>
+                                </div>
+
+                                <!-- Text compare input -->
+                                <div class="form-control" id="compare-text-wrapper">
+                                    <label class="label"><span class="label-text font-semibold">Source Text</span></label>
+                                    <textarea id="compare-text-input" rows="3" class="textarea textarea-bordered font-mono text-sm w-full" placeholder="Enter text to analyze..." oninput="recomputeHashCompare()"></textarea>
+                                </div>
+
+                                <!-- File compare input -->
+                                <div class="form-control hidden" id="compare-file-wrapper">
+                                    <label class="label"><span class="label-text font-semibold">Select Local File</span></label>
+                                    <div class="flex items-center gap-3">
+                                        <input type="file" id="compare-file-input" class="file-input file-input-bordered file-input-success w-full" onchange="handleFileSelected(event)">
+                                    </div>
+                                    <p id="file-size-info" class="text-xs text-base-content/60 mt-1"></p>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text font-semibold">Compare Algorithm</span></label>
+                                    <select id="compare-algo" class="select select-bordered select-sm w-full" onchange="recomputeHashCompare()">
+                                        <option value="MD5" selected>MD5 Checksum</option>
+                                        <option value="SHA1">SHA-1 Signature</option>
+                                        <option value="SHA256">SHA-256 (Highly Recommended)</option>
+                                        <option value="SHA512">SHA-512 Integrity</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Verification Right Panel -->
+                            <div class="space-y-4">
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text font-semibold text-warning">Expected / Target Hash to Match</span></label>
+                                    <input type="text" id="compare-target" class="input input-bordered font-mono text-sm w-full border-warning/50 focus:border-warning" placeholder="Paste target digest string..." oninput="recomputeHashCompare()">
+                                </div>
+
+                                <div class="p-4 rounded-xl border border-base-200 bg-base-200/50 space-y-3">
+                                    <div class="flex justify-between items-center text-xs border-b border-base-300 pb-2">
+                                        <span class="font-bold uppercase tracking-wider">Verification Result</span>
+                                        <span id="compare-result-badge" class="badge badge-neutral">No Action</span>
+                                    </div>
+
+                                    <div class="flex flex-col items-center justify-center py-4 space-y-2">
+                                        <div id="compare-result-icon" class="p-4 bg-base-300 rounded-full text-base-content/60">
+                                            <i data-lucide="shield-question" class="w-10 h-10"></i>
+                                        </div>
+                                        <p id="compare-result-text" class="text-sm font-semibold text-center">Awaiting inputs to compare digests...</p>
+                                    </div>
+
+                                    <div class="text-[11px] font-mono break-all space-y-1">
+                                        <div class="text-base-content/60">Computed:</div>
+                                        <div id="compare-computed" class="font-bold opacity-80">N/A</div>
+                                        <div class="text-base-content/60 mt-2">Target:</div>
+                                        <div id="compare-expected" class="font-bold text-warning">N/A</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. TAB: Custom Password Generator -->
+                    <div id="pane-passgen" class="tab-pane hidden space-y-6">
+                        <div class="flex justify-between items-center border-b border-base-200 pb-3">
+                            <div>
+                                <h3 class="text-lg font-bold flex items-center gap-2">
+                                    <i data-lucide="key-round" class="text-warning w-5 h-5"></i> Secure Password & Passphrase Generator
+                                </h3>
+                                <p class="text-xs opacity-60">Generate highly customized cryptographically-secure secrets</p>
+                            </div>
+                            <span class="badge badge-outline badge-warning">Strong Entropy</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                            <!-- Left Controls -->
+                            <div class="md:col-span-7 space-y-4">
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text font-bold">Generator Mode</span></label>
+                                    <div class="join w-full">
+                                        <button class="btn btn-sm join-item w-1/2 btn-active" id="mode-password" onclick="setPasswordMode('password')">Standard Password</button>
+                                        <button class="btn btn-sm join-item w-1/2" id="mode-passphrase" onclick="setPasswordMode('passphrase')">xkcd Passphrase</button>
+                                    </div>
+                                </div>
+
+                                <!-- Password options -->
+                                <div id="passgen-standard-options" class="space-y-3">
+                                    <div class="form-control">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-xs font-semibold">Character Length</span>
+                                            <span class="badge badge-neutral text-xs font-mono" id="length-val">16</span>
+                                        </div>
+                                        <input type="range" id="pass-length" min="4" max="128" value="16" class="range range-xs range-warning" oninput="updatePassLengthVal(); buildRandomPassword();">
+                                    </div>
+
+                                    <div class="card bg-base-200/50 p-4 border border-base-200 rounded-xl space-y-2">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-base-content/70">Characters Included</span>
+                                        <div class="grid grid-cols-2 gap-2 text-xs">
+                                            <label class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-base-300 rounded-lg">
+                                                <input type="checkbox" id="inc-uppercase" checked class="checkbox checkbox-xs checkbox-warning" onchange="buildRandomPassword()">
+                                                <span>A-Z (Uppercase)</span>
+                                            </label>
+                                            <label class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-base-300 rounded-lg">
+                                                <input type="checkbox" id="inc-lowercase" checked class="checkbox checkbox-xs checkbox-warning" onchange="buildRandomPassword()">
+                                                <span>a-z (Lowercase)</span>
+                                            </label>
+                                            <label class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-base-300 rounded-lg">
+                                                <input type="checkbox" id="inc-numbers" checked class="checkbox checkbox-xs checkbox-warning" onchange="buildRandomPassword()">
+                                                <span>0-9 (Digits)</span>
+                                            </label>
+                                            <label class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-base-300 rounded-lg">
+                                                <input type="checkbox" id="inc-symbols" checked class="checkbox checkbox-xs checkbox-warning" onchange="buildRandomPassword()">
+                                                <span>!@#$ (Special Characters)</span>
+                                            </label>
+                                            <label class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-base-300 rounded-lg col-span-2">
+                                                <input type="checkbox" id="inc-ambiguous" class="checkbox checkbox-xs checkbox-warning" onchange="buildRandomPassword()">
+                                                <span>Exclude ambiguous chars (e.g. { } [ ] ( ) / \ ' " ` ~ , ; : . &lt; &gt;)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Passphrase options -->
+                                <div id="passgen-passphrase-options" class="space-y-3 hidden">
+                                    <div class="form-control">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-xs font-semibold">Word Count</span>
+                                            <span class="badge badge-neutral text-xs font-mono" id="words-val">4</span>
+                                        </div>
+                                        <input type="range" id="pass-words" min="2" max="15" value="4" class="range range-xs range-warning" oninput="updateWordsVal(); buildRandomPassword();">
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="form-control">
+                                            <label class="label"><span class="label-text text-xs">Separator Char</span></label>
+                                            <input type="text" id="pass-separator" value="-" max="1" class="input input-bordered input-sm font-mono" oninput="buildRandomPassword()">
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="label"><span class="label-text text-xs">Capitalize Mode</span></label>
+                                            <select id="pass-capitalize" class="select select-bordered select-sm" onchange="buildRandomPassword()">
+                                                <option value="lowercase">all lowercase</option>
+                                                <option value="uppercase">ALL UPPERCASE</option>
+                                                <option value="capitalize" selected>Capitalize Words</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Prefix / Suffix & Exclusions -->
+                                <div class="collapse collapse-arrow bg-base-200/50 rounded-xl border border-base-200">
+                                    <input type="checkbox" /> 
+                                    <div class="collapse-title text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Custom Rules (Exclusions, Prefix, Suffix)
+                                    </div>
+                                    <div class="collapse-content space-y-3 text-xs">
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div class="form-control">
+                                                <label class="label"><span class="label-text text-[11px]">Append Prefix</span></label>
+                                                <input type="text" id="pass-prefix" class="input input-bordered input-xs font-mono" placeholder="e.g. My_..." oninput="buildRandomPassword()">
+                                            </div>
+                                            <div class="form-control">
+                                                <label class="label"><span class="label-text text-[11px]">Append Suffix</span></label>
+                                                <input type="text" id="pass-suffix" class="input input-bordered input-xs font-mono" placeholder="e.g. ..._123" oninput="buildRandomPassword()">
+                                            </div>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="label"><span class="label-text text-[11px]">Custom Excluded Characters</span></label>
+                                            <input type="text" id="pass-exclude" class="input input-bordered input-xs font-mono" placeholder="e.g. abcABC123" oninput="buildRandomPassword()">
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="label"><span class="label-text text-[11px]">Bulk Count (Generate multiple passwords)</span></label>
+                                            <select id="pass-bulk-count" class="select select-bordered select-xs" onchange="buildRandomPassword()">
+                                                <option value="1" selected>Single Password</option>
+                                                <option value="5">5 Passwords</option>
+                                                <option value="10">10 Passwords</option>
+                                                <option value="20">20 Passwords</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Display Card -->
+                            <div class="md:col-span-5 space-y-4">
+                                <div class="p-5 rounded-xl border border-base-200 bg-base-200/50 space-y-4">
+                                    <div class="flex justify-between items-center text-xs border-b border-base-300 pb-2">
+                                        <span class="font-bold uppercase tracking-wider text-warning">Security Gauge</span>
+                                        <button class="btn btn-xs btn-outline btn-warning gap-1" onclick="buildRandomPassword()">
+                                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Regene
+                                        </button>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between text-xs font-mono">
+                                            <span class="opacity-70">Entropy:</span>
+                                            <span id="pass-entropy-bits" class="font-bold">0 bits</span>
+                                        </div>
+                                        <div class="flex justify-between text-xs font-mono">
+                                            <span class="opacity-70">Rating:</span>
+                                            <span id="pass-entropy-label" class="font-bold text-error">Unacceptable</span>
+                                        </div>
+                                        <div class="w-full bg-base-300 rounded-full h-2">
+                                            <div id="pass-strength-bar" class="bg-error h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+                                        </div>
+                                        <div class="text-[10px] opacity-60 leading-relaxed text-center" id="pass-crack-time">
+                                            Estimated offline crack time: Instantaneous
+                                        </div>
+                                    </div>
+
+                                    <!-- Generated Password Output Box -->
+                                    <div class="form-control mt-4">
+                                        <label class="label p-0 mb-1"><span class="label-text text-xs font-semibold">Primary Output</span></label>
+                                        <div class="relative">
+                                            <input type="text" id="pass-primary-out" class="input input-bordered font-mono text-sm w-full pr-12 bg-base-300 font-bold" readonly>
+                                            <button class="absolute inset-y-0 right-0 px-3 flex items-center text-warning hover:text-warning-focus" onclick="copyGenPassword('pass-primary-out')">
+                                                <i data-lucide="copy" class="w-5 h-5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bulk Output Container -->
+                                <div id="pass-bulk-container" class="hidden card bg-base-200/30 p-4 border border-base-200 rounded-xl space-y-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-base-content/70">Bulk Generated Passwords</span>
+                                    <div class="max-h-40 overflow-y-auto space-y-1.5 pr-1 font-mono text-xs" id="pass-bulk-list">
+                                        <!-- Javascript fills bulk passwords -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input & Output General Card Area (Hidden for Hash Tab/Verifier Tab/Password Tab) -->
+                    <div id="core-io-module" class="mt-6 border-t border-base-200 pt-6 space-y-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-base-content/60">Main Buffers</span>
+                            <div class="flex items-center gap-1 bg-base-200 p-1 rounded-lg">
+                                <button onclick="setDirection('encrypt')" id="btn-mode-encrypt" class="btn btn-xs btn-primary font-semibold px-4">Encrypt / Code</button>
+                                <button onclick="setDirection('decrypt')" id="btn-mode-decrypt" class="btn btn-xs btn-ghost text-base-content font-semibold px-4">Decrypt / Decode</button>
+                            </div>
+                        </div>
+
+                        <!-- Data Fields Row -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Input buffer card -->
+                            <div class="form-control">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="label p-0"><span class="label-text font-semibold flex items-center gap-1.5"><i data-lucide="text-input" class="w-4 h-4 text-primary"></i> Input Text</span></label>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="clearBuffer('text-input')" class="btn btn-xs btn-outline btn-error gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i> Clear</button>
+                                        <button onclick="pasteToBuffer()" class="btn btn-xs btn-outline btn-neutral gap-1"><i data-lucide="clipboard" class="w-3 h-3"></i> Paste</button>
+                                    </div>
+                                </div>
+                                <textarea id="text-input" rows="5" class="textarea textarea-bordered font-mono text-sm w-full focus:ring-2 focus:ring-primary/20 animate-fade" placeholder="Enter plaintext message or payload..." oninput="processActiveModule()"></textarea>
+                                <div class="mt-1 flex justify-between items-center text-xs opacity-60 px-1">
+                                    <span id="chars-input">0 chars</span>
+                                    <span id="lines-input">0 lines</span>
+                                </div>
+                            </div>
+
+                            <!-- Output buffer card -->
+                            <div class="form-control">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="label p-0"><span class="label-text font-semibold flex items-center gap-1.5"><i data-lucide="corner-down-right" class="w-4 h-4 text-secondary"></i> Processed Output</span></label>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="swapBuffers()" class="btn btn-xs btn-outline btn-neutral gap-1" title="Swap input and output values"><i data-lucide="arrow-left-right" class="w-3 h-3"></i> Swap</button>
+                                        <button onclick="copyOutputText()" class="btn btn-xs btn-secondary gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy</button>
+                                    </div>
+                                </div>
+                                <div class="relative">
+                                    <textarea id="text-output" rows="5" class="textarea textarea-bordered font-mono text-sm w-full bg-base-200/50 cursor-text" placeholder="Resulting cipher / encoded bytes..." readonly></textarea>
+                                    <div id="output-overlay" class="absolute inset-0 bg-base-200/80 backdrop-blur-sm hidden flex flex-col items-center justify-center p-4 rounded-xl text-center space-y-2">
+                                        <i data-lucide="shield-alert" class="w-8 h-8 text-error animate-bounce"></i>
+                                        <p class="text-xs font-bold text-error" id="output-overlay-msg">Action Failed</p>
+                                    </div>
+                                </div>
+                                <div class="mt-1 flex justify-between items-center text-xs opacity-60 px-1">
+                                    <span id="chars-output">0 chars</span>
+                                    <div class="flex gap-2">
+                                        <button onclick="downloadAsTxt()" class="text-xs hover:text-primary underline flex items-center gap-0.5"><i data-lucide="download" class="w-3 h-3"></i> Download .txt</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Contextual Information Card -->
+            <div class="card bg-base-100 shadow-xl border border-base-200 overflow-hidden">
+                <div class="card-body p-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-base-content/70 border-b border-base-200 pb-2 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-info"></i> Security Standards & Implementation Details
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs mt-3">
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-primary">Symmetrical Standards</h4>
+                            <p class="opacity-70 leading-relaxed">Modern algorithms employ CBC, ECB, CFB, OFB, or CTR block modes with selectable PKCS7, ANSI X9.23, ISO 9797-1, Zero, or null paddings inside sandbox memory.</p>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-secondary">Historical & Complex Algorithms</h4>
+                            <p class="opacity-70 leading-relaxed">Classic methods (Vigenere, Caesar, Playfair, Affine, Baconian) feature math keys strong for cryptographic research and compliance analysis, but shouldn't be used for absolute production secrets.</p>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-success">HMAC & Entropy Control</h4>
+                            <p class="opacity-70 leading-relaxed">Advanced text hasher allows HMAC verification matching system payloads securely. Password engine constructs cryptographically safe numbers avoiding network lookups.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="footer footer-center p-6 bg-base-100 border-t border-base-200 mt-auto text-xs opacity-70">
+        <aside>
+            <p>© 2026 CryptoSphere Suite. Secure Sandbox Utility Tool for Developers & Analysts.</p>
+            <div class="flex gap-4 mt-2">
+                <span class="flex items-center gap-1 text-success"><i data-lucide="shield" class="w-3.5 h-3.5"></i> Sandbox Encrypted</span>
+                <span class="flex items-center gap-1 text-info"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Client-Side Sandbox Only</span>
+            </div>
+        </aside>
+    </footer>
+
+    <script>
+        /* Global variables initialized for active session state management */
+        let activeTab = 'tab-symmetrical';
+        let operationDirection = 'encrypt'; // 'encrypt' or 'decrypt'
+        let sessionCount = 0;
+        let compareSourceMode = 'text'; // 'text' or 'file'
+        let fileComputedHashObj = null;
+        let passwordGeneratorMode = 'password'; // 'password' or 'passphrase'
+
+        // Secure client-side wordlist for xkcd passphrase generation
+        const SECURE_WORDLIST = [
+            "correct", "horse", "battery", "staple", "apple", "banana", "orange", "cloud", "forest", "river",
+            "mountain", "ocean", "valley", "shadow", "spark", "genius", "crypto", "sphere", "matrix", "vector",
+            "beacon", "compass", "anchor", "glacier", "canyon", "pyramid", "nebula", "galaxy", "starlight", "horizon",
+            "breeze", "thunder", "whisper", "echo", "summit", "cavern", "desert", "tundra", "jungle", "safari",
+            "falcon", "eagle", "panther", "tiger", "wolf", "badger", "dolphin", "whale", "phoenix", "griffin",
+            "crystal", "diamond", "emerald", "sapphire", "ruby", "marble", "granite", "quartz", "amber", "obsidian",
+            "vanguard", "sentinel", "ranger", "scout", "knight", "wizard", "druid", "monk", "cleric", "rogue",
+            "quantum", "cyber", "digital", "analog", "kernel", "binary", "hex", "octal", "cipher", "secret",
+            "proton", "neutron", "electron", "gravity", "friction", "inertia", "velocity", "vector", "momentum", "torque"
+        ];
+
+        window.onload = function() {
+            /* Initializing Lucide Icon Graphics */
+            lucide.createIcons();
+            
+            // Set default themes based on user preferences or stored system parameters
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.documentElement.classList.add('light');
+                document.getElementById('theme-sun').classList.remove('hidden');
+                document.getElementById('theme-moon').classList.add('hidden');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.documentElement.classList.remove('light');
+                document.getElementById('theme-sun').classList.add('hidden');
+                document.getElementById('theme-moon').classList.remove('hidden');
+            }
+
+            // Sync text area counters dynamically
+            document.getElementById('text-input').value = "The quick brown fox jumps over the lazy dog";
+            document.getElementById('sym-key').value = "SuperSecretPassword123";
+            evaluateKeyEntropy();
+            processActiveModule();
+            buildRandomPassword();
+        }
+
+        /* Toggle Global Light / Dark visual themes cleanly */
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            let newTheme = 'dark';
+            if (currentTheme === 'dark') {
+                newTheme = 'light';
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.documentElement.classList.add('light');
+                document.getElementById('theme-sun').classList.remove('hidden');
+                document.getElementById('theme-moon').classList.add('hidden');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.documentElement.classList.remove('light');
+                document.getElementById('theme-sun').classList.add('hidden');
+                document.getElementById('theme-moon').classList.remove('hidden');
+            }
+            localStorage.setItem('theme', newTheme);
+            lucide.createIcons();
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            // Toggle visual tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-base-200', 'font-semibold');
+                btn.classList.add('font-medium');
+            });
+            
+            const mapping = {
+                'tab-symmetrical': 'btn-symmetrical',
+                'tab-classic': 'btn-classic',
+                'tab-encoders': 'btn-encoders',
+                'tab-hashes': 'btn-hashes',
+                'tab-compare': 'btn-compare',
+                'tab-passgen': 'btn-passgen'
+            };
+            
+            const activeBtn = document.getElementById(mapping[tabId]);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'bg-base-200', 'font-semibold');
+                activeBtn.classList.remove('font-medium');
+            }
+
+            // Show and hide correct workspace panes
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.add('hidden');
+            });
+            
+            const targetPane = document.getElementById(tabId.replace('tab-', 'pane-'));
+            if (targetPane) {
+                targetPane.classList.remove('hidden');
+            }
+
+            // Determine if standard Input/Output buffers are required for active module view
+            const ioModule = document.getElementById('core-io-module');
+            if (tabId === 'tab-hashes' || tabId === 'tab-compare' || tabId === 'tab-passgen') {
+                ioModule.classList.add('hidden');
+            } else {
+                ioModule.classList.remove('hidden');
+            }
+
+            // Re-trigger dynamic code processes
+            processActiveModule();
+            if (tabId === 'tab-passgen') {
+                buildRandomPassword();
+            }
+            lucide.createIcons();
+        }
+
+        /* Swap encrypt/decrypt functional state direction */
+        function setDirection(mode) {
+            operationDirection = mode;
+            const btnEncrypt = document.getElementById('btn-mode-encrypt');
+            const btnDecrypt = document.getElementById('btn-mode-decrypt');
+            
+            if (mode === 'encrypt') {
+                btnEncrypt.className = "btn btn-xs btn-primary font-semibold px-4";
+                btnDecrypt.className = "btn btn-xs btn-ghost text-base-content font-semibold px-4";
+            } else {
+                btnDecrypt.className = "btn btn-xs btn-primary font-semibold px-4";
+                btnEncrypt.className = "btn btn-xs btn-ghost text-base-content font-semibold px-4";
+            }
+            processActiveModule();
+        }
+
+        /* Clear specified textarea buffers */
+        function clearBuffer(targetId) {
+            document.getElementById(targetId).value = "";
+            processActiveModule();
+            showToast("Buffer cleared", "success");
+        }
+
+        /* Copy processed outputs back as text input */
+        function swapBuffers() {
+            const inputVal = document.getElementById('text-input').value;
+            const outputVal = document.getElementById('text-output').value;
+            
+            // Only swap if output is active and not showing error overlays
+            const overlay = document.getElementById('output-overlay');
+            if (overlay.classList.contains('hidden') && outputVal.trim()) {
+                document.getElementById('text-input').value = outputVal;
+                setDirection(operationDirection === 'encrypt' ? 'decrypt' : 'encrypt');
+                showToast("Buffers swapped and directions updated", "info");
+            } else {
+                showToast("Cannot swap empty or invalid outputs", "error");
+            }
+        }
+
+        /* Native system clipboard copy fallback for absolute stability */
+        function copyOutputText() {
+            const outputText = document.getElementById('text-output');
+            outputText.select();
+            outputText.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                showToast("Output copied to clipboard!", "success");
+            } catch (err) {
+                showToast("Copy failed, please select manually.", "error");
+            }
+        }
+
+        /* Copy hash strings inside hash grid */
+        function copyHashText(elementId) {
+            const hashSpan = document.getElementById(elementId);
+            if (!hashSpan || hashSpan.innerText.includes("Please enter")) {
+                showToast("No hash generated to copy", "error");
+                return;
+            }
+            
+            const tempInput = document.createElement("input");
+            tempInput.value = hashSpan.innerText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast("Hash copied!", "success");
+            } catch (err) {
+                showToast("Failed to copy text", "error");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        /* Read local clipboard content */
+        function pasteToBuffer() {
+            navigator.clipboard.readText()
+                .then(text => {
+                    document.getElementById('text-input').value = text;
+                    processActiveModule();
+                    showToast("Clipboard text pasted", "success");
+                })
+                .catch(err => {
+                    showToast("Could not access system clipboard, write manually.", "info");
+                });
+        }
+
+        /* Toggle visual password maskings */
+        function togglePasswordVisibility(fieldId) {
+            const input = document.getElementById(fieldId);
+            const eyeIcon = document.getElementById(fieldId + '-eye');
+            if (input.type === "password") {
+                input.type = "text";
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = "password";
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function evaluateKeyEntropy() {
+            const key = document.getElementById('sym-key').value;
+            const entropyBitsSpan = document.getElementById('entropy-bits');
+            const labelSpan = document.getElementById('entropy-label');
+            
+            if (!key) {
+                entropyBitsSpan.innerText = "0 bits";
+                labelSpan.innerText = "Empty";
+                labelSpan.className = "font-bold text-error";
+                return;
+            }
+
+            // Simple entropy estimation based on alphabet diversity
+            let pool = 0;
+            if (/[a-z]/.test(key)) pool += 26;
+            if (/[A-Z]/.test(key)) pool += 26;
+            if (/[0-9]/.test(key)) pool += 10;
+            if (/[^a-zA-Z0-9]/.test(key)) pool += 33;
+
+            const entropy = Math.round(key.length * Math.log2(pool || 1));
+            entropyBitsSpan.innerText = entropy + " bits";
+
+            document.getElementById('stat-entropy').innerText = `${entropy} bits`;
+
+            if (entropy < 40) {
+                labelSpan.innerText = "Weak";
+                labelSpan.className = "font-bold text-error";
+            } else if (entropy < 70) {
+                labelSpan.innerText = "Fair";
+                labelSpan.className = "font-bold text-warning";
+            } else {
+                labelSpan.innerText = "Strong";
+                labelSpan.className = "font-bold text-success";
+            }
+        }
+
+        function processActiveModule() {
+            const inputStr = document.getElementById('text-input').value;
+            
+            // Standard length counters updates
+            document.getElementById('chars-input').innerText = `${inputStr.length} chars`;
+            document.getElementById('lines-input').innerText = `${inputStr.split('\n').length} lines`;
+
+            const startTime = performance.now();
+
+            // Clear output error overlay as standard state reset
+            document.getElementById('output-overlay').classList.add('hidden');
+
+            try {
+                if (activeTab === 'tab-symmetrical') {
+                    runSymmetrical();
+                } else if (activeTab === 'tab-classic') {
+                    runClassic();
+                } else if (activeTab === 'tab-encoders') {
+                    runEncoding();
+                } else if (activeTab === 'tab-hashes') {
+                    runHashingTable();
+                }
+            } catch (err) {
+                handleExecutionError(err.message || "Cryptographic operation failed due to invalid format inputs");
+            }
+
+            // Metrics performance timer
+            const duration = Math.round((performance.now() - startTime) * 100) / 100;
+            document.getElementById('stat-speed').innerText = `${duration} ms`;
+
+            // Update processed output size tracker
+            const outputVal = document.getElementById('text-output').value;
+            document.getElementById('chars-output').innerText = `${outputVal.length} chars`;
+        }
+
+        /* Standardized cryptographic execution failures */
+        function handleExecutionError(msg) {
+            const overlay = document.getElementById('output-overlay');
+            const overlayMsg = document.getElementById('output-overlay-msg');
+            overlayMsg.innerText = msg;
+            overlay.classList.remove('hidden');
+        }
+
+        function runSymmetrical() {
+            const plainText = document.getElementById('text-input').value;
+            const key = document.getElementById('sym-key').value;
+            const algorithm = document.getElementById('sym-algo').value;
+            const outputBox = document.getElementById('text-output');
+
+            if (!plainText) {
+                outputBox.value = "";
+                return;
+            }
+
+            if (!key) {
+                handleExecutionError("A valid Shared Secret Key is required to perform symmetrical operations");
+                return;
+            }
+
+            incrementSessionTasks();
+
+            // Setup Custom Cipher Modes and Paddings for CryptoJS
+            const selectedModeStr = document.getElementById('sym-mode').value;
+            const selectedPaddingStr = document.getElementById('sym-padding').value;
+            const customIvHexStr = document.getElementById('sym-iv').value.trim();
+
+            let cryptoModeObj = CryptoJS.mode.CBC;
+            if (selectedModeStr === 'ECB') cryptoModeObj = CryptoJS.mode.ECB;
+            else if (selectedModeStr === 'CFB') cryptoModeObj = CryptoJS.mode.CFB;
+            else if (selectedModeStr === 'OFB') cryptoModeObj = CryptoJS.mode.OFB;
+            else if (selectedModeStr === 'CTR') cryptoModeObj = CryptoJS.mode.CTR;
+
+            let cryptoPaddingObj = CryptoJS.pad.Pkcs7;
+            if (selectedPaddingStr === 'Iso97971') cryptoPaddingObj = CryptoJS.pad.Iso97971;
+            else if (selectedPaddingStr === 'AnsiX923') cryptoPaddingObj = CryptoJS.pad.AnsiX923;
+            else if (selectedPaddingStr === 'ZeroPadding') cryptoPaddingObj = CryptoJS.pad.ZeroPadding;
+            else if (selectedPaddingStr === 'NoPadding') cryptoPaddingObj = CryptoJS.pad.NoPadding;
+
+            // Generate configuration object
+            const cipherConfig = {
+                mode: cryptoModeObj,
+                padding: cryptoPaddingObj
+            };
+
+            if (customIvHexStr && selectedModeStr !== 'ECB') {
+                try {
+                    cipherConfig.iv = CryptoJS.enc.Hex.parse(customIvHexStr);
+                } catch (e) {
+                    handleExecutionError("Custom IV is not valid Hex format. Resetting to automatic parameters.");
+                }
+            }
+
+            let result = "";
+            if (operationDirection === 'encrypt') {
+                try {
+                    let encryptedData;
+                    if (algorithm === 'AES') {
+                        encryptedData = CryptoJS.AES.encrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'DES') {
+                        encryptedData = CryptoJS.DES.encrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'TripleDES') {
+                        encryptedData = CryptoJS.TripleDES.encrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'RC4') {
+                        encryptedData = CryptoJS.RC4.encrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'Rabbit') {
+                        encryptedData = CryptoJS.Rabbit.encrypt(plainText, key, cipherConfig);
+                    }
+                    result = encryptedData.toString();
+                    outputBox.value = result;
+                } catch (e) {
+                    handleExecutionError("Encryption process failed: check payload character standards");
+                }
+            } else {
+                // Decryption path
+                try {
+                    let decryptedBytes;
+                    if (algorithm === 'AES') {
+                        decryptedBytes = CryptoJS.AES.decrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'DES') {
+                        decryptedBytes = CryptoJS.DES.decrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'TripleDES') {
+                        decryptedBytes = CryptoJS.TripleDES.decrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'RC4') {
+                        decryptedBytes = CryptoJS.RC4.decrypt(plainText, key, cipherConfig);
+                    } else if (algorithm === 'Rabbit') {
+                        decryptedBytes = CryptoJS.Rabbit.decrypt(plainText, key, cipherConfig);
+                    }
+
+                    result = decryptedBytes.toString(CryptoJS.enc.Utf8);
+                    
+                    if (!result) {
+                        throw new Error("Unable to decode plaintext payload. Ensure key string is identical.");
+                    }
+                    outputBox.value = result;
+                } catch (e) {
+                    handleExecutionError("Decryption Failed: Invalid key or corrupted block bytes alignment");
+                }
+            }
+        }
+
+        function toggleClassicOptions() {
+            const algo = document.getElementById('classic-algo').value;
+            
+            // Hide all specialized subfield parameters first
+            document.getElementById('classic-caesar-shift-container').classList.add('hidden');
+            document.getElementById('classic-key-container').classList.add('hidden');
+            document.getElementById('classic-rail-container').classList.add('hidden');
+            document.getElementById('classic-affine-container').classList.add('hidden');
+
+            if (algo === 'caesar') {
+                document.getElementById('classic-caesar-shift-container').classList.remove('hidden');
+            } else if (algo === 'vigenere' || algo === 'playfair') {
+                document.getElementById('classic-key-container').classList.remove('hidden');
+            } else if (algo === 'railfence') {
+                document.getElementById('classic-rail-container').classList.remove('hidden');
+            } else if (algo === 'affine') {
+                document.getElementById('classic-affine-container').classList.remove('hidden');
+            }
+        }
+
+        function runClassic() {
+            const input = document.getElementById('text-input').value;
+            const algo = document.getElementById('classic-algo').value;
+            const outputBox = document.getElementById('text-output');
+
+            if (!input) {
+                outputBox.value = "";
+                return;
+            }
+
+            incrementSessionTasks();
+
+            let processed = "";
+
+            if (algo === 'rot13') {
+                processed = runRot13(input);
+            } else if (algo === 'atbash') {
+                processed = runAtbash(input);
+            } else if (algo === 'caesar') {
+                let shift = parseInt(document.getElementById('classic-shift').value) || 0;
+                if (operationDirection === 'decrypt') {
+                    shift = (26 - (shift % 26)) % 26;
+                }
+                processed = runCaesar(input, shift);
+            } else if (algo === 'vigenere') {
+                const key = document.getElementById('classic-key').value;
+                if (!key) {
+                    handleExecutionError("Vigenère algorithm requires an alphabetical keyword signature");
+                    return;
+                }
+                processed = runVigenere(input, key, operationDirection);
+            } else if (algo === 'railfence') {
+                const rails = parseInt(document.getElementById('classic-rails').value) || 3;
+                if (rails < 2) {
+                    handleExecutionError("Minimum rail fence rails must be 2");
+                    return;
+                }
+                processed = operationDirection === 'encrypt' ? runRailFenceEncrypt(input, rails) : runRailFenceDecrypt(input, rails);
+            } else if (algo === 'playfair') {
+                const key = document.getElementById('classic-key').value;
+                if (!key) {
+                    handleExecutionError("Playfair matrix construction requires a keyword");
+                    return;
+                }
+                processed = runPlayfair(input, key, operationDirection);
+            } else if (algo === 'affine') {
+                const a = parseInt(document.getElementById('classic-affine-a').value) || 3;
+                const b = parseInt(document.getElementById('classic-affine-b').value) || 0;
+                processed = runAffine(input, a, b, operationDirection);
+            } else if (algo === 'bacon') {
+                processed = runBaconian(input, operationDirection);
+            }
+
+            outputBox.value = processed;
+        }
+
+        /* Caesar Shift Implementation */
+        function runCaesar(str, amount) {
+            if (amount < 0) return runCaesar(str, amount + 26);
+            
+            return str.split('').map(c => {
+                if (c.match(/[a-z]/i)) {
+                    const code = c.charCodeAt(0);
+                    const base = code >= 65 && code <= 90 ? 65 : 97;
+                    return String.fromCharCode(((code - base + amount) % 26) + base);
+                }
+                return c;
+            }).join('');
+        }
+
+        /* ROT13 Implementation */
+        function runRot13(str) {
+            return runCaesar(str, 13);
+        }
+
+        /* Atbash Mirror Alphabet implementation */
+        function runAtbash(str) {
+            return str.split('').map(c => {
+                const code = c.charCodeAt(0);
+                if (code >= 65 && code <= 90) {
+                    return String.fromCharCode(90 - (code - 65));
+                } else if (code >= 97 && code <= 122) {
+                    return String.fromCharCode(122 - (code - 97));
+                }
+                return c;
+            }).join('');
+        }
+
+        /* Vigenère cipher engine */
+        function runVigenere(str, key, mode) {
+            let out = "";
+            let keyIdx = 0;
+            key = key.toLowerCase().replace(/[^a-z]/g, "");
+            
+            if (key.length === 0) return str;
+
+            for (let i = 0; i < str.length; i++) {
+                const c = str[i];
+                if (c.match(/[a-z]/i)) {
+                    const isUpper = (c === c.toUpperCase());
+                    const code = c.toLowerCase().charCodeAt(0) - 97;
+                    const shift = key[keyIdx % key.length].charCodeAt(0) - 97;
+                    
+                    let finalChar;
+                    if (mode === 'encrypt') {
+                        finalChar = String.fromCharCode(((code + shift) % 26) + 97);
+                    } else {
+                        finalChar = String.fromCharCode(((code - shift + 26) % 26) + 97);
+                    }
+                    
+                    out += isUpper ? finalChar.toUpperCase() : finalChar;
+                    keyIdx++;
+                } else {
+                    out += c;
+                }
+            }
+            return out;
+        }
+
+        /* Rail Fence encryption logic */
+        function runRailFenceEncrypt(str, rails) {
+            let fence = Array.from({ length: rails }, () => []);
+            let rail = 0;
+            let dir = 1;
+
+            for (let char of str) {
+                fence[rail].push(char);
+                rail += dir;
+                if (rail === rails - 1 || rail === 0) dir = -dir;
+            }
+
+            return fence.flat().join('');
+        }
+
+        /* Rail Fence decryption logic */
+        function runRailFenceDecrypt(str, rails) {
+            let fence = Array.from({ length: rails }, () => []);
+            let rail = 0;
+            let dir = 1;
+            
+            // Mark the positions of characters in the zigzag
+            for (let i = 0; i < str.length; i++) {
+                fence[rail].push(i);
+                rail += dir;
+                if (rail === rails - 1 || rail === 0) dir = -dir;
+            }
+
+            // Fill matrix sequential indices with the input characters
+            let idx = 0;
+            let result = new Array(str.length);
+            for (let r = 0; r < rails; r++) {
+                for (let pos of fence[r]) {
+                    result[pos] = str[idx++];
+                }
+            }
+
+            return result.join('');
+        }
+
+        /* Playfair Matrix Cipher Helper (Simplifies letters I/J into space matching) */
+        function runPlayfair(str, key, mode) {
+            key = key.toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+            
+            // Generate Playfair 5x5 Grid Table representation
+            let keySet = new Set(key);
+            let alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; // excluded J
+            for (let char of alphabet) {
+                keySet.add(char);
+            }
+            
+            let grid = Array.from(keySet);
+            let matrix = [];
+            for (let i = 0; i < 5; i++) {
+                matrix.push(grid.slice(i * 5, i * 5 + 5));
+            }
+
+            // Standard clean input string formats
+            let cleaned = str.toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+            let digraphs = [];
+            for (let i = 0; i < cleaned.length; i++) {
+                let a = cleaned[i];
+                let b = (i + 1 < cleaned.length) ? cleaned[i + 1] : 'X';
+                if (a === b) {
+                    digraphs.push(a + 'X');
+                } else {
+                    digraphs.push(a + b);
+                    i++;
+                }
+            }
+
+            // Lookup position coords inside 5x5 playfair grid
+            function findCoord(char) {
+                for (let r = 0; r < 5; r++) {
+                    let c = matrix[r].indexOf(char);
+                    if (c !== -1) return [r, c];
+                }
+                return [0, 0];
+            }
+
+            let result = "";
+            const shiftVal = (mode === 'encrypt') ? 1 : 4; // 4 equivalent to -1 mod 5
+
+            for (let pair of digraphs) {
+                let [r1, c1] = findCoord(pair[0]);
+                let [r2, c2] = findCoord(pair[1]);
+
+                if (r1 === r2) {
+                    // Same Row: shift columns right
+                    result += matrix[r1][(c1 + shiftVal) % 5] + matrix[r2][(c2 + shiftVal) % 5];
+                } else if (c1 === c2) {
+                    // Same Column: shift rows down
+                    result += matrix[(r1 + shiftVal) % 5][c1] + matrix[(r2 + shiftVal) % 5][c2];
+                } else {
+                    // Rectangle substitution swaps corner coords
+                    result += matrix[r1][c2] + matrix[r2][c1];
+                }
+            }
+            return result;
+        }
+
+        /* Affine Cipher Implementation */
+        function runAffine(str, a, b, mode) {
+            const m = 26;
+            // Find modular inverse of a modulo 26
+            let a_inv = -1;
+            for (let i = 0; i < 26; i++) {
+                if ((a * i) % 26 === 1) {
+                    a_inv = i;
+                    break;
+                }
+            }
+
+            return str.split('').map(c => {
+                if (c.match(/[a-z]/i)) {
+                    const code = c.charCodeAt(0);
+                    const isUpper = (code >= 65 && code <= 90);
+                    const base = isUpper ? 65 : 97;
+                    const x = code - base;
+                    
+                    let finalVal;
+                    if (mode === 'encrypt') {
+                        finalVal = (a * x + b) % m;
+                    } else {
+                        finalVal = (a_inv * (x - b + m)) % m;
+                    }
+                    if (finalVal < 0) finalVal += m;
+                    return String.fromCharCode(finalVal + base);
+                }
+                return c;
+            }).join('');
+        }
+
+        /* Baconian Cipher Bilateral Alphabet Translation */
+        const BACON_MAP = {
+            'A': 'aaaaa', 'B': 'aaaab', 'C': 'aaaba', 'D': 'aaabb', 'E': 'aabaa', 'F': 'aabab', 'G': 'aabba', 'H': 'aabbb',
+            'I': 'abaaa', 'J': 'abaaa', 'K': 'abaab', 'L': 'ababa', 'M': 'ababb', 'N': 'abbaa', 'O': 'abbab', 'P': 'abbba',
+            'Q': 'abbbb', 'R': 'baaaa', 'S': 'baaab', 'T': 'baaba', 'U': 'baabb', 'V': 'baabb', 'W': 'babaa', 'X': 'babab',
+            'Y': 'babba', 'Z': 'babbb'
+        };
+        const REVERSE_BACON = {
+            'aaaaa': 'A', 'aaaab': 'B', 'aaaba': 'C', 'aaabb': 'D', 'aabaa': 'E', 'aabab': 'F', 'aabba': 'G', 'aabbb': 'H',
+            'abaaa': 'I', 'abaab': 'K', 'ababa': 'L', 'ababb': 'M', 'abbaa': 'N', 'abbab': 'O', 'abbba': 'P', 'abbbb': 'Q',
+            'baaaa': 'R', 'baaab': 'S', 'baaba': 'T', 'baabb': 'U', 'babaa': 'W', 'babab': 'X', 'babba': 'Y', 'babbb': 'Z'
+        };
+
+        function runBaconian(str, mode) {
+            if (mode === 'encrypt') {
+                return str.toUpperCase().split('').map(c => {
+                    if (c.match(/[A-Z]/)) {
+                        return BACON_MAP[c] || "";
+                    }
+                    return c;
+                }).join(' ');
+            } else {
+                // Clear extra spaces and analyze 5-char groupings
+                const cleanInput = str.toLowerCase().replace(/[^ab]/g, '');
+                let output = "";
+                for (let i = 0; i < cleanInput.length; i += 5) {
+                    const chunk = cleanInput.substr(i, 5);
+                    if (chunk.length === 5) {
+                        output += REVERSE_BACON[chunk] || "?";
+                    }
+                }
+                return output;
+            }
+        }
+
+        function runEncoding() {
+            const input = document.getElementById('text-input').value;
+            const style = document.getElementById('encoder-algo').value;
+            const outputBox = document.getElementById('text-output');
+
+            if (!input) {
+                outputBox.value = "";
+                return;
+            }
+
+            incrementSessionTasks();
+
+            let out = "";
+            if (operationDirection === 'encrypt') {
+                if (style === 'base64') {
+                    const words = CryptoJS.enc.Utf8.parse(input);
+                    out = CryptoJS.enc.Base64.stringify(words);
+                } else if (style === 'hex') {
+                    const words = CryptoJS.enc.Utf8.parse(input);
+                    out = CryptoJS.enc.Hex.stringify(words);
+                } else if (style === 'binary') {
+                    out = stringToBinary(input);
+                } else if (style === 'base32') {
+                    out = base32Encode(input);
+                } else if (style === 'url') {
+                    out = encodeURIComponent(input);
+                } else if (style === 'html') {
+                    out = encodeHTML(input);
+                } else if (style === 'morse') {
+                    out = runMorseCodeEncrypt(input);
+                } else if (style === 'ascii85') {
+                    out = ascii85Encode(input);
+                } else if (style === 'rot47') {
+                    out = runRot47(input);
+                } else if (style === 'leet') {
+                    out = runLeetSpeak(input);
+                }
+            } else {
+                // Decoding direction
+                if (style === 'base64') {
+                    const decoded = CryptoJS.enc.Base64.parse(input);
+                    out = CryptoJS.enc.Utf8.stringify(decoded);
+                } else if (style === 'hex') {
+                    const decoded = CryptoJS.enc.Hex.parse(input);
+                    out = CryptoJS.enc.Utf8.stringify(decoded);
+                } else if (style === 'binary') {
+                    out = binaryToString(input);
+                } else if (style === 'base32') {
+                    out = base32Decode(input);
+                } else if (style === 'url') {
+                    out = decodeURIComponent(input);
+                } else if (style === 'html') {
+                    out = decodeHTML(input);
+                } else if (style === 'morse') {
+                    out = runMorseCodeDecrypt(input);
+                } else if (style === 'ascii85') {
+                    out = ascii85Decode(input);
+                } else if (style === 'rot47') {
+                    out = runRot47(input); // Symmetric
+                } else if (style === 'leet') {
+                    out = runLeetSpeakDecrypt(input);
+                }
+            }
+
+            if (out === undefined || out === null || (operationDirection === 'decrypt' && out === "" && input !== "")) {
+                throw new Error("Unable to complete format decoding. Check format inputs.");
+            }
+
+            outputBox.value = out;
+        }
+
+        /* String conversion helper to continuous bits stream format */
+        function stringToBinary(str) {
+            return str.split('').map(char => {
+                const binary = char.charCodeAt(0).toString(2);
+                return '0'.repeat(8 - binary.length) + binary;
+            }).join(' ');
+        }
+
+        /* Standardized bits streams to standard text format representations */
+        function binaryToString(binStr) {
+            const clean = binStr.replace(/[^01]/g, '');
+            let output = "";
+            for (let i = 0; i < clean.length; i += 8) {
+                const byte = clean.substr(i, 8);
+                if (byte.length === 8) {
+                    output += String.fromCharCode(parseInt(byte, 2));
+                }
+            }
+            return output;
+        }
+
+        /* Standard HTML text encoders helper */
+        function encodeHTML(str) {
+            return str.replace(/[\u00A0-\u9999<>\&]/g, function(i) {
+                return '&#' + i.charCodeAt(0) + ';';
+            });
+        }
+
+        /* Standard HTML tags decoders helper */
+        function decodeHTML(str) {
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+
+        /* Morse dictionary translation records */
+        const MORSE_MAP = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.', 'H': '....',
+            'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.', 'O': '---', 'P': '.--.',
+            'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+            '6': '-....', '7': '--...', '8': '---..', '9': '----.', '0': '-----', ' ': '/'
+        };
+        const REVERSE_MORSE = Object.fromEntries(Object.entries(MORSE_MAP).map(([k, v]) => [v, k]));
+
+        function runMorseCodeEncrypt(str) {
+            return str.toUpperCase().split('').map(char => {
+                return MORSE_MAP[char] || char;
+            }).join(' ');
+        }
+
+        function runMorseCodeDecrypt(str) {
+            return str.split(' ').map(token => {
+                if (token === '/') return ' ';
+                return REVERSE_MORSE[token] || token;
+            }).join('');
+        }
+
+        /* Modern Base32 encoder logic helper mapping */
+        const B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        function base32Encode(str) {
+            let binary = "";
+            for (let i = 0; i < str.length; i++) {
+                const bin = str.charCodeAt(i).toString(2);
+                binary += "0".repeat(8 - bin.length) + bin;
+            }
+            
+            let result = "";
+            for (let i = 0; i < binary.length; i += 5) {
+                const chunk = binary.substr(i, 5);
+                if (chunk.length < 5) {
+                    const padded = chunk + "0".repeat(5 - chunk.length);
+                    result += B32_ALPHABET[parseInt(padded, 2)];
+                } else {
+                    result += B32_ALPHABET[parseInt(chunk, 2)];
+                }
+            }
+
+            const padLen = (8 - (result.length % 8)) % 8;
+            return result + "=".repeat(padLen);
+        }
+
+        function base32Decode(str) {
+            const clean = str.toUpperCase().replace(/=/g, "");
+            let binary = "";
+            for (let i = 0; i < clean.length; i++) {
+                const idx = B32_ALPHABET.indexOf(clean[i]);
+                if (idx === -1) continue;
+                const bin = idx.toString(2);
+                binary += "0".repeat(5 - bin.length) + bin;
+            }
+
+            let result = "";
+            for (let i = 0; i < binary.length; i += 8) {
+                const byte = binary.substr(i, 8);
+                if (byte.length === 8) {
+                    result += String.fromCharCode(parseInt(byte, 2));
+                }
+            }
+            return result;
+        }
+
+        /* Ascii85 (Base85) Encoding Routine */
+        function ascii85Encode(str) {
+            let bytes = [];
+            for (let i = 0; i < str.length; i++) {
+                bytes.push(str.charCodeAt(i));
+            }
+            let output = "";
+            let i = 0;
+            while (i < bytes.length) {
+                let chunk = bytes.slice(i, i + 4);
+                let len = chunk.length;
+                while (chunk.length < 4) chunk.push(0);
+                
+                let value = (chunk[0] << 24) + (chunk[1] << 16) + (chunk[2] << 8) + chunk[3];
+                if (value === 0 && len === 4) {
+                    output += "z";
+                } else {
+                    let tuple = [];
+                    for (let j = 0; j < 5; j++) {
+                        tuple.push(String.fromCharCode((value % 85) + 33));
+                        value = Math.floor(value / 85);
+                    }
+                    tuple.reverse();
+                    output += tuple.slice(0, len + 1).join('');
+                }
+                i += 4;
+            }
+            return "<~" + output + "~>";
+        }
+
+        function ascii85Decode(str) {
+            // Strip tags
+            let clean = str.trim();
+            if (clean.startsWith("<~")) clean = clean.slice(2);
+            if (clean.endsWith("~>")) clean = clean.slice(0, -2);
+            clean = clean.replace(/\s/g, '');
+
+            let bytes = [];
+            let i = 0;
+            while (i < clean.length) {
+                if (clean[i] === 'z') {
+                    bytes.push(0, 0, 0, 0);
+                    i++;
+                    continue;
+                }
+                let chunk = [];
+                while (chunk.length < 5 && i < clean.length) {
+                    let c = clean.charCodeAt(i++);
+                    if (c >= 33 && c <= 117) {
+                        chunk.push(c - 33);
+                    }
+                }
+                let len = chunk.length;
+                if (len < 2) break;
+                while (chunk.length < 5) chunk.push(84);
+                
+                let value = chunk[0] * 52200625 + chunk[1] * 614125 + chunk[2] * 7225 + chunk[3] * 85 + chunk[4];
+                let decoded = [
+                    (value >> 24) & 0xFF,
+                    (value >> 16) & 0xFF,
+                    (value >> 8) & 0xFF,
+                    value & 0xFF
+                ];
+                bytes.push(...decoded.slice(0, len - 1));
+            }
+            return String.fromCharCode(...bytes);
+        }
+
+        /* ROT47 Symmetric Character Cipher */
+        function runRot47(str) {
+            return str.split('').map(c => {
+                const code = c.charCodeAt(0);
+                if (code >= 33 && code <= 126) {
+                    return String.fromCharCode(((code - 33 + 47) % 94) + 33);
+                }
+                return c;
+            }).join('');
+        }
+
+        /* 1337 Speak Translater */
+        const LEET_MAP = {
+            'A': '4', 'B': '8', 'E': '3', 'G': '6', 'I': '1', 'O': '0', 'S': '5', 'T': '7', 'Z': '2'
+        };
+        const REVERSE_LEET = Object.fromEntries(Object.entries(LEET_MAP).map(([k, v]) => [v, k]));
+
+        function runLeetSpeak(str) {
+            return str.toUpperCase().split('').map(c => {
+                return LEET_MAP[c] || c;
+            }).join('');
+        }
+
+        function runLeetSpeakDecrypt(str) {
+            return str.toUpperCase().split('').map(c => {
+                return REVERSE_LEET[c] || c;
+            }).join('').toLowerCase();
+        }
+
+        function runHashingTable() {
+            let input = document.getElementById('text-input').value;
+            const hmacKey = document.getElementById('hash-hmac-key').value;
+            const salt = document.getElementById('hash-salt').value;
+
+            // Optional prepend salt
+            if (salt) {
+                input = salt + input;
+            }
+            
+            const md5El = document.getElementById('hash-md5');
+            const sha1El = document.getElementById('hash-sha1');
+            const sha256El = document.getElementById('hash-sha256');
+            const sha512El = document.getElementById('hash-sha512');
+            const sha3El = document.getElementById('hash-sha3');
+            const hmacBadge = document.getElementById('hash-hmac-badge');
+
+            if (!input) {
+                const defaultText = "Please enter input text...";
+                md5El.innerText = defaultText;
+                sha1El.innerText = defaultText;
+                sha256El.innerText = defaultText;
+                sha512El.innerText = defaultText;
+                sha3El.innerText = defaultText;
+                return;
+            }
+
+            incrementSessionTasks();
+
+            if (hmacKey) {
+                hmacBadge.className = "badge badge-warning badge-sm font-semibold text-xs animate-pulse";
+                hmacBadge.innerText = "HMAC Key Enabled";
+
+                // HMAC Computations
+                md5El.innerText = CryptoJS.HmacMD5(input, hmacKey).toString();
+                sha1El.innerText = CryptoJS.HmacSHA1(input, hmacKey).toString();
+                sha256El.innerText = CryptoJS.HmacSHA256(input, hmacKey).toString();
+                sha512El.innerText = CryptoJS.HmacSHA512(input, hmacKey).toString();
+                sha3El.innerText = CryptoJS.HmacSHA3(input, hmacKey).toString();
+            } else {
+                hmacBadge.className = "badge badge-ghost badge-sm font-normal text-xs";
+                hmacBadge.innerText = "Standard Hashes";
+
+                // Standard Computations
+                md5El.innerText = CryptoJS.MD5(input).toString();
+                sha1El.innerText = CryptoJS.SHA1(input).toString();
+                sha256El.innerText = CryptoJS.SHA256(input).toString();
+                sha512El.innerText = CryptoJS.SHA512(input).toString();
+                sha3El.innerText = CryptoJS.SHA3(input).toString();
+            }
+        }
+
+        function setCompareSource(mode) {
+            compareSourceMode = mode;
+            const btnText = document.getElementById('source-text');
+            const btnFile = document.getElementById('source-file');
+            
+            const wrapperText = document.getElementById('compare-text-wrapper');
+            const wrapperFile = document.getElementById('compare-file-wrapper');
+
+            if (mode === 'text') {
+                btnText.classList.add('btn-active', 'btn-success');
+                btnFile.classList.remove('btn-active', 'btn-success');
+                wrapperText.classList.remove('hidden');
+                wrapperFile.classList.add('hidden');
+            } else {
+                btnFile.classList.add('btn-active', 'btn-success');
+                btnText.classList.remove('btn-active', 'btn-success');
+                wrapperFile.classList.remove('hidden');
+                wrapperText.classList.add('hidden');
+            }
+            recomputeHashCompare();
+        }
+
+        function handleFileSelected(event) {
+            const file = event.target.files[0];
+            const sizeInfo = document.getElementById('file-size-info');
+            
+            if (!file) {
+                sizeInfo.innerText = "";
+                fileComputedHashObj = null;
+                recomputeHashCompare();
+                return;
+            }
+
+            sizeInfo.innerText = `Size: ${(file.size / 1024).toFixed(2)} KB | Mode: Client-Side Hash Read`;
+
+            // Read dynamic file content as array buffer streams locally inside browser memory
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const arrayBuffer = e.target.result;
+                const typedArray = new Uint8Array(arrayBuffer);
+                const words = [];
+                for (let i = 0; i < typedArray.length; i++) {
+                    words[i >>> 2] |= typedArray[i] << (24 - (i % 4) * 8);
+                }
+                
+                // Cache standard output word representation locally
+                fileComputedHashObj = CryptoJS.lib.WordArray.create(words, typedArray.length);
+                recomputeHashCompare();
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function recomputeHashCompare() {
+            let computed = "";
+            const algo = document.getElementById('compare-algo').value;
+            const target = document.getElementById('compare-target').value.trim().toLowerCase();
+
+            const startTime = performance.now();
+
+            if (compareSourceMode === 'text') {
+                const text = document.getElementById('compare-text-input').value;
+                if (text) {
+                    if (algo === 'MD5') computed = CryptoJS.MD5(text).toString();
+                    else if (algo === 'SHA1') computed = CryptoJS.SHA1(text).toString();
+                    else if (algo === 'SHA256') computed = CryptoJS.SHA256(text).toString();
+                    else if (algo === 'SHA512') computed = CryptoJS.SHA512(text).toString();
+                }
+            } else {
+                if (fileComputedHashObj) {
+                    if (algo === 'MD5') computed = CryptoJS.MD5(fileComputedHashObj).toString();
+                    else if (algo === 'SHA1') computed = CryptoJS.SHA1(fileComputedHashObj).toString();
+                    else if (algo === 'SHA256') computed = CryptoJS.SHA256(fileComputedHashObj).toString();
+                    else if (algo === 'SHA512') computed = CryptoJS.SHA512(fileComputedHashObj).toString();
+                }
+            }
+
+            const computedBox = document.getElementById('compare-computed');
+            const expectedBox = document.getElementById('compare-expected');
+
+            computedBox.innerText = computed ? computed : "N/A";
+            expectedBox.innerText = target ? target : "N/A";
+
+            const resultBadge = document.getElementById('compare-result-badge');
+            const resultIcon = document.getElementById('compare-result-icon');
+            const resultText = document.getElementById('compare-result-text');
+
+            if (!computed) {
+                resultBadge.className = "badge badge-neutral";
+                resultBadge.innerText = "Awaiting Input";
+                resultIcon.className = "p-4 bg-base-300 rounded-full text-base-content/60";
+                resultIcon.innerHTML = '<i data-lucide="shield-question" class="w-10 h-10"></i>';
+                resultText.innerText = "Provide source data elements to hash...";
+                resultText.className = "text-sm font-semibold text-center";
+            } else if (!target) {
+                resultBadge.className = "badge badge-warning";
+                resultBadge.innerText = "Missing Target";
+                resultIcon.className = "p-4 bg-warning/10 rounded-full text-warning";
+                resultIcon.innerHTML = '<i data-lucide="hash" class="w-10 h-10"></i>';
+                resultText.innerText = "Computed! Now paste target expected signature...";
+                resultText.className = "text-sm font-semibold text-center text-warning";
+            } else if (computed === target) {
+                resultBadge.className = "badge badge-success";
+                resultBadge.innerText = "Integrity Verified";
+                resultIcon.className = "p-4 bg-success/10 rounded-full text-success";
+                resultIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-10 h-10 animate-bounce"></i>';
+                resultText.innerText = "SUCCESS: Hashes are fully identical!";
+                resultText.className = "text-sm font-bold text-center text-success";
+            } else {
+                resultBadge.className = "badge badge-error";
+                resultBadge.innerText = "Mismatched Checksum";
+                resultIcon.className = "p-4 bg-error/10 rounded-full text-error animate-pulse";
+                resultIcon.innerHTML = '<i data-lucide="x-circle" class="w-10 h-10"></i>';
+                resultText.innerText = "WARNING: Signatures do not match!";
+                resultText.className = "text-sm font-bold text-center text-error";
+            }
+
+            const duration = Math.round((performance.now() - startTime) * 100) / 100;
+            document.getElementById('stat-speed').innerText = `${duration} ms`;
+
+            lucide.createIcons();
+        }
+
+        /* Password & Passphrase Generator Routines */
+        function setPasswordMode(mode) {
+            passwordGeneratorMode = mode;
+            const btnPassword = document.getElementById('mode-password');
+            const btnPassphrase = document.getElementById('mode-passphrase');
+            
+            const stdOptions = document.getElementById('passgen-standard-options');
+            const passOptions = document.getElementById('passgen-passphrase-options');
+
+            if (mode === 'password') {
+                btnPassword.classList.add('btn-active', 'btn-warning');
+                btnPassphrase.classList.remove('btn-active', 'btn-warning');
+                stdOptions.classList.remove('hidden');
+                passOptions.classList.add('hidden');
+            } else {
+                btnPassphrase.classList.add('btn-active', 'btn-warning');
+                btnPassword.classList.remove('btn-active', 'btn-warning');
+                passOptions.classList.remove('hidden');
+                stdOptions.classList.add('hidden');
+            }
+            buildRandomPassword();
+        }
+
+        function updatePassLengthVal() {
+            const val = document.getElementById('pass-length').value;
+            document.getElementById('length-val').innerText = val;
+        }
+
+        function updateWordsVal() {
+            const val = document.getElementById('pass-words').value;
+            document.getElementById('words-val').innerText = val;
+        }
+
+        function buildRandomPassword() {
+            const prefix = document.getElementById('pass-prefix').value;
+            const suffix = document.getElementById('pass-suffix').value;
+            const customExclusion = document.getElementById('pass-exclude').value;
+            const bulkCount = parseInt(document.getElementById('pass-bulk-count').value) || 1;
+
+            let finalOutputList = [];
+
+            for (let b = 0; b < bulkCount; b++) {
+                let passwordBase = "";
+
+                if (passwordGeneratorMode === 'password') {
+                    // Assemble character sets
+                    let pool = "";
+                    if (document.getElementById('inc-uppercase').checked) pool += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                    if (document.getElementById('inc-lowercase').checked) pool += "abcdefghijklmnopqrstuvwxyz";
+                    if (document.getElementById('inc-numbers').checked) pool += "0123456789";
+                    if (document.getElementById('inc-symbols').checked) pool += "!@#$%^&*()_+-=[]{}|;:,.<>?~/";
+
+                    // Handle standard ambiguous configurations
+                    if (document.getElementById('inc-ambiguous').checked) {
+                        const ambiguousChars = "{}[]()/'\"`~,;:.<>\\|";
+                        for (let char of ambiguousChars) {
+                            pool = pool.split(char).join('');
+                        }
+                    }
+
+                    // Apply custom exclusions
+                    if (customExclusion) {
+                        for (let char of customExclusion) {
+                            pool = pool.split(char).join('');
+                        }
+                    }
+
+                    const len = parseInt(document.getElementById('pass-length').value) || 16;
+                    if (pool.length > 0) {
+                        // Generate Cryptographically Strong bytes via WebCrypto API equivalent in browser sandbox
+                        const randomBytes = new Uint32Array(len);
+                        window.crypto.getRandomValues(randomBytes);
+                        for (let i = 0; i < len; i++) {
+                            passwordBase += pool[randomBytes[i] % pool.length];
+                        }
+                    } else {
+                        passwordBase = "[No characters selected]";
+                    }
+                } else {
+                    // Passphrase (xkcd) mode
+                    const wordCount = parseInt(document.getElementById('pass-words').value) || 4;
+                    const separator = document.getElementById('pass-separator').value || "-";
+                    const capitalizeMode = document.getElementById('pass-capitalize').value;
+
+                    let chosenWords = [];
+                    const randomIndices = new Uint32Array(wordCount);
+                    window.crypto.getRandomValues(randomIndices);
+
+                    for (let i = 0; i < wordCount; i++) {
+                        let word = SECURE_WORDLIST[randomIndices[i] % SECURE_WORDLIST.length];
+                        
+                        // Handle exclusion lists on words
+                        if (customExclusion) {
+                            for (let char of customExclusion) {
+                                word = word.split(char).join('');
+                            }
+                        }
+
+                        if (capitalizeMode === 'uppercase') {
+                            word = word.toUpperCase();
+                        } else if (capitalizeMode === 'capitalize') {
+                            word = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                        } else {
+                            word = word.toLowerCase();
+                        }
+                        chosenWords.push(word);
+                    }
+                    passwordBase = chosenWords.join(separator);
+                }
+
+                // Append custom options
+                const fullPass = prefix + passwordBase + suffix;
+                finalOutputList.push(fullPass);
+            }
+
+            // Set primary and bulk outputs
+            const primaryVal = finalOutputList[0] || "";
+            document.getElementById('pass-primary-out').value = primaryVal;
+
+            // Render bulk list
+            const bulkContainer = document.getElementById('pass-bulk-container');
+            const bulkListEl = document.getElementById('pass-bulk-list');
+            
+            if (bulkCount > 1) {
+                bulkContainer.classList.remove('hidden');
+                bulkListEl.innerHTML = "";
+                finalOutputList.forEach((pw, idx) => {
+                    const rowId = `bulk-pw-${idx}`;
+                    bulkListEl.innerHTML += `
+                        <div class="flex items-center justify-between bg-base-300 p-2 rounded-lg border border-base-200 gap-2 mb-1">
+                            <input type="text" id="${rowId}" value="${pw}" class="bg-transparent truncate border-none w-full text-xs font-mono font-bold" readonly />
+                            <button onclick="copyGenPassword('${rowId}')" class="btn btn-xs btn-ghost btn-circle text-warning"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    `;
+                });
+                lucide.createIcons();
+            } else {
+                bulkContainer.classList.add('hidden');
+            }
+
+            // Evaluate Password Strength / Entropy stats on Primary Output
+            evaluatePassStrengthMetrics(primaryVal);
+        }
+
+        function evaluatePassStrengthMetrics(pw) {
+            if (!pw) {
+                document.getElementById('pass-entropy-bits').innerText = "0 bits";
+                document.getElementById('pass-entropy-label').innerText = "Unacceptable";
+                document.getElementById('pass-strength-bar').className = "bg-error h-2 rounded-full transition-all duration-300";
+                document.getElementById('pass-strength-bar').style.width = "5%";
+                document.getElementById('pass-crack-time').innerText = "Estimated offline crack time: Instantaneous";
+                return;
+            }
+
+            // Find alphabet pool size
+            let pool = 0;
+            if (/[a-z]/.test(pw)) pool += 26;
+            if (/[A-Z]/.test(pw)) pool += 26;
+            if (/[0-9]/.test(pw)) pool += 10;
+            if (/[^a-zA-Z0-9]/.test(pw)) pool += 33;
+
+            const entropy = Math.round(pw.length * Math.log2(pool || 1));
+            document.getElementById('pass-entropy-bits').innerText = `${entropy} bits`;
+
+            const labelEl = document.getElementById('pass-entropy-label');
+            const barEl = document.getElementById('pass-strength-bar');
+            const timeEl = document.getElementById('pass-crack-time');
+
+            let rating = "Weak";
+            let widthPercent = 25;
+            let themeClass = "bg-error h-2 rounded-full transition-all duration-300";
+            let crackTimeText = "Instantaneous";
+
+            if (entropy < 35) {
+                rating = "Unacceptable";
+                widthPercent = 10;
+                themeClass = "bg-error h-2 rounded-full transition-all duration-300";
+                crackTimeText = "Seconds";
+            } else if (entropy < 60) {
+                rating = "Weak / Vulnerable";
+                widthPercent = 35;
+                themeClass = "bg-warning h-2 rounded-full transition-all duration-300";
+                crackTimeText = "Minutes to Days";
+            } else if (entropy < 90) {
+                rating = "Good Security";
+                widthPercent = 70;
+                themeClass = "bg-success h-2 rounded-full transition-all duration-300";
+                crackTimeText = "Years to Centuries";
+            } else {
+                rating = "Strong Fortress";
+                widthPercent = 100;
+                themeClass = "bg-success h-2 rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(74,222,128,0.5)]";
+                crackTimeText = "Eons / Universes";
+            }
+
+            labelEl.innerText = rating;
+            labelEl.className = `font-bold ${entropy < 60 ? 'text-error' : entropy < 90 ? 'text-warning' : 'text-success'}`;
+            barEl.className = themeClass;
+            barEl.style.width = `${widthPercent}%`;
+            timeEl.innerText = `Estimated offline crack time: ~ ${crackTimeText} (Standard calculation)`;
+        }
+
+        function copyGenPassword(fieldId) {
+            const input = document.getElementById(fieldId);
+            if (!input || !input.value) return;
+
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast("Password copied to clipboard!", "success");
+            } catch (err) {
+                showToast("Failed to copy password", "error");
+            }
+        }
+
+        /* Dynamic metrics increment helper */
+        function incrementSessionTasks() {
+            sessionCount++;
+            document.getElementById('stat-count').innerText = sessionCount;
+        }
+
+        /* Download processed string output buffer directly as cleartext file */
+        function downloadAsTxt() {
+            const content = document.getElementById('text-output').value;
+            if (!content) {
+                showToast("Empty output contents cannot be exported", "error");
+                return;
+            }
+            
+            const element = document.createElement("a");
+            const file = new Blob([content], { type: 'text/plain' });
+            element.href = URL.createObjectURL(file);
+            element.download = `cryptosphere_output_${activeTab}.txt`;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+            showToast("Downloaded output file!", "success");
+        }
+
+        /* Workspace dynamic alert triggers */
+        function showToast(message, type = "info") {
+            const toast = document.getElementById('status-toast');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-message');
+
+            toast.classList.remove('hidden');
+            msgEl.innerText = message;
+
+            // Reset icon mapping
+            if (type === 'success') {
+                toast.className = "alert shadow-lg bg-success/20 border-success/40 text-success flex justify-between items-center py-3";
+                icon.setAttribute('data-lucide', 'check-circle');
+            } else if (type === 'error') {
+                toast.className = "alert shadow-lg bg-error/20 border-error/40 text-error flex justify-between items-center py-3";
+                icon.setAttribute('data-lucide', 'alert-triangle');
+            } else {
+                toast.className = "alert shadow-lg bg-base-100 border-base-300 text-base-content flex justify-between items-center py-3";
+                icon.setAttribute('data-lucide', 'info');
+            }
+
+            lucide.createIcons();
+            
+            // Auto disappear timer
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        function dismissToast() {
+            document.getElementById('status-toast').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
